@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Checkout Minimal</title>
+<style>
+  *{box-sizing:border-box}html,body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f6f7fb;color:#0f172a}
+  .wrap{max-width:960px;margin:auto;padding:16px}
+  .row{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:900px){.row{grid-template-columns:1.4fr .9fr}}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px;box-shadow:0 8px 20px rgba(15,23,42,.05)}
+  .tabs{display:flex;background:#eef2f7;border-radius:12px;padding:4px;gap:4px;margin-bottom:10px}
+  .tbtn{flex:1;border:0;background:transparent;padding:10px;border-radius:10px;font-weight:700;cursor:pointer}
+  .tbtn.active{background:#fff;box-shadow:0 8px 16px rgba(0,0,0,.06)}
+  label{display:block;font-size:13px;font-weight:600;margin:8px 0 6px}
+  input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px}
+  input:focus{outline:none;border-color:#10b981;box-shadow:0 0 0 4px #a7f3d0}
+  .grid{display:grid;gap:8px}
+  .g3{grid-template-columns:1fr 1fr 1fr}
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;background:#10b981;color:#fff;font-weight:800}
+  .btn:disabled{opacity:.6}
+  .muted{color:#64748b}
+  .price{font-size:28px;font-weight:900}
+  .line{color:#94a3b8;text-decoration:line-through}
+  .count{font:700 18px ui-monospace,monospace}
+  .progress{height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:0}
+  .progress>div{height:100%;background:#10b981;width:0%}
+</style>
+</head>
+<body>
+<header class="card" style="border-radius:0;margin:0;border-left:0;border-right:0">
+  <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+    <strong style="color:#10b981;font-size:20px">pngtree</strong><span class="muted">Secure Checkout</span>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+</header>
+
+<div class="wrap">
+  <div class="row">
+    <section>
+      <div class="tabs">
+        <button class="tbtn active" id="tab-card">银行卡</button>
+        <button class="tbtn" id="tab-wise">Wise</button>
+      </div>
+      <div id="panel-card" class="card">
+        <form id="f">
+          <label>持卡人姓名</label><input id="n" placeholder="Jane Appleseed" required>
+          <label>卡号</label><input id="num" placeholder="4242 4242 4242 4242" maxlength="19" inputmode="numeric" required>
+          <div class="grid g3">
+            <div><label>有效期</label><input id="exp" placeholder="12/28" maxlength="5" inputmode="numeric" required></div>
+            <div><label>CVC</label><input id="cvc" placeholder="123" maxlength="4" inputmode="numeric" required></div>
+            <div style="display:flex;align-items:end" class="muted">🔒 信息加密</div>
+          </div>
+          <label><input type="checkbox" id="ok" checked> 我同意条款</label>
+          <button class="btn" id="pay">支付 $29.9</button>
+        </form>
+      </div>
+      <div id="panel-wise" class="card" style="display:none">
+        <div class="grid g3" style="grid-template-columns:1fr 1fr 1fr">
+          <div><div class="muted">Account</div><strong id="b1">PNG Co.</strong></div>
+          <div><div class="muted">IBAN</div><strong id="b2">GB33 TRWI ... 9012 34</strong></div>
+          <div><div class="muted">SWIFT</div><strong id="b3">TRWIGB2L</strong></div>
+        </div>
+        <p class="muted">请转账 <strong>$29.9</strong> 并备注 <strong id="b4">ORDER-2025</strong>。</p>
+        <button class="tbtn" style="background:#fff;border:1px solid #e2e8f0" onclick="tab('card')">切换到银行卡</button>
+      </div>
+    </section>
+    <aside>
+      <div class="card">
+        <div class="muted">限时优惠</div>
+        <div><span class="price">$29.9</span> <span class="line">$199</span></div>
+        <div style="margin-top:8px">✅ 终身访问 · ✅ 商业授权 · ✅ 全部AI工具</div>
+        <div class="card" style="margin-top:10px;background:#f8fafc">
+          <div class="muted">倒计时</div>
+          <div class="count" id="c">00:00:00</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  const MSRP=199, DEAL=29.9, TOTAL=3600; // 1h demo
+  let left=TOTAL;
+  const bar=document.getElementById('bar'), c=document.getElementById('c');
+  function tick(){
+    const h=Math.floor(left/3600), m=Math.floor((left%3600)/60), s=left%60;
+    c.textContent=[h,m,s].map(v=>String(v).padStart(2,'0')).join(':');
+    bar.style.width=(100*(1-left/TOTAL)).toFixed(2)+'%';
+    if(left>0) left--; else clearInterval(t);
+  }
+  const t=setInterval(tick,1000); tick();
+
+  function tab(which){
+    document.getElementById('panel-card').style.display = (which==='card')?'block':'none';
+    document.getElementById('panel-wise').style.display = (which==='wise')?'block':'none';
+    document.getElementById('tab-card').classList.toggle('active', which==='card');
+    document.getElementById('tab-wise').classList.toggle('active', which==='wise');
+  }
+  document.getElementById('tab-card').onclick=()=>tab('card');
+  document.getElementById('tab-wise').onclick=()=>tab('wise');
+
+  const num=document.getElementById('num'), exp=document.getElementById('exp'), cvc=document.getElementById('cvc');
+  num.addEventListener('input',()=>{ let v=num.value.replace(/\\D/g,'').slice(0,19); num.value=v.replace(/(.{4})/g,'$1 ').trim(); });
+  exp.addEventListener('input',()=>{ let v=exp.value.replace(/\\D/g,'').slice(0,4); exp.value=v.replace(/^(\\d{0,2})(\\d{0,2}).*/, (m,a,b)=> b? a+'/'+b : a); });
+  cvc.addEventListener('input',()=>{ cvc.value=cvc.value.replace(/\\D/g,'').slice(0,4); });
+
+  document.getElementById('f').addEventListener('submit', e=>{
+    e.preventDefault();
+    if(!document.getElementById('ok').checked){ alert('请先同意条款'); return; }
+    alert('演示：不会真实扣款');
+  });
+</script>
+</body>
+</html>
